@@ -47,7 +47,7 @@ def get_module(name: str) -> Optional[Any]:
             if name == "nlp":
                 from modules.nlp_analyzer import NLPAnalyzer
                 _modules[name] = NLPAnalyzer()
-                
+
             elif name == "claude":
                 from modules.claude_analyzer import ClaudeAnalyzer
                 _modules[name] = ClaudeAnalyzer()
@@ -158,6 +158,7 @@ def run_full_analysis(
 ) -> Dict[str, Any]:
     """
     Executa pipeline completo de análise de fraude.
+    ✅ BUG CORRIGIDO: Claude AI agora é executado antes do return.
     """
     results: Dict[str, Any] = {}
     errors: List[str] = []
@@ -204,6 +205,7 @@ def run_full_analysis(
                 "inconsistencies": [],
                 "watermarks_found": [],
                 "is_screenshot": False,
+                "images_analyzed": 0,
                 "note": "Nenhuma imagem fornecida para análise OCR",
             }
     except Exception as e:
@@ -267,10 +269,8 @@ def run_full_analysis(
         results["trust"] = {"trust_score": 0, "error": str(e)}
         errors.append(f"Trust: {e}")
 
-    results["pipeline_errors"] = errors
-    return results
-
     # ---- 5. Claude AI ----
+    # ✅ BUG CORRIGIDO: estava após o return, nunca era executado
     try:
         claude = get_module("claude")
         if claude and claude.available:
@@ -301,6 +301,9 @@ def run_full_analysis(
             "claude_score": 0,
             "red_flags": [],
         }
+
+    results["pipeline_errors"] = errors
+    return results
 
 
 # ============================================================

@@ -1,6 +1,7 @@
 """
 Guardian Shield — Módulo Report Generator
 Geração de relatórios em JSON e PDF
+✅ CORRIGIDO: import List movido para o topo do arquivo
 """
 
 import json
@@ -8,7 +9,7 @@ import logging
 import hashlib
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Dict, Any, List, Optional  # ✅ List importado corretamente
 
 import config
 
@@ -92,9 +93,9 @@ class ReportGenerator:
     def extract_red_flags(self, analysis_results: Dict[str, Any]) -> List[str]:
         """
         Extrai lista de bandeiras vermelhas dos resultados de análise.
+        ✅ CORRIGIDO: List agora está importado no topo do arquivo.
         """
-        from typing import List
-        flags = []
+        flags: List[str] = []
 
         nlp = analysis_results.get("nlp", {})
         ocr = analysis_results.get("ocr", {})
@@ -143,7 +144,10 @@ class ReportGenerator:
         if trust.get("suspicious_email_domain"):
             flags.append("📧 Email temporário/descartável detectado")
 
-        if not trust.get("phone_valid") and trust.get("phone_details", {}).get("reason") != "Telefone não informado":
+        if (
+            not trust.get("phone_valid")
+            and trust.get("phone_details", {}).get("reason") != "Telefone não informado"
+        ):
             flags.append("📞 Número de telefone inválido")
 
         if trust.get("whatsapp_status") == "suspeito":
@@ -284,7 +288,7 @@ class ReportGenerator:
             )
 
             # ---- Cabeçalho ----
-            story.append(Paragraph("🛡️ Guardian Shield", title_style))
+            story.append(Paragraph("Guardian Shield", title_style))
             story.append(Paragraph("Relatório de Análise de Fraude em Marketplace", subtitle_style))
             story.append(HRFlowable(width="100%", thickness=2,
                                     color=colors.HexColor("#1a1a2e")))
@@ -314,9 +318,8 @@ class ReportGenerator:
             risk_color_hex = score_data.get("risk_color", "#28a745")
             risk_color = colors.HexColor(risk_color_hex)
 
-            story.append(Paragraph("📊 Score Final de Risco", section_style))
+            story.append(Paragraph("Score Final de Risco", section_style))
 
-            # Tabela de score principal
             score_table_data = [
                 ["SCORE TOTAL", "NÍVEL DE RISCO", "PERCENTUAL"],
                 [
@@ -337,11 +340,9 @@ class ReportGenerator:
                 ("FONTSIZE", (0, 1), (-1, 1), 16),
                 ("ALIGN", (0, 0), (-1, -1), "CENTER"),
                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("ROWBACKGROUNDS", (0, 1), (-1, 1), [risk_color]),
                 ("GRID", (0, 0), (-1, -1), 0.5, colors.white),
                 ("TOPPADDING", (0, 0), (-1, -1), 8),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                ("ROUNDEDCORNERS", [4, 4, 4, 4]),
             ]))
             story.append(score_table)
             story.append(Spacer(1, 0.3*cm))
@@ -349,29 +350,22 @@ class ReportGenerator:
             # Breakdown de scores
             breakdown = score_data.get("breakdown", {})
             breakdown_data = [
-                ["Módulo", "Score", "Máximo", "Barra de Progresso"],
-                ["🔍 NLP (Texto)",
+                ["Módulo", "Score", "Máximo"],
+                ["NLP (Texto)",
                  str(breakdown.get("nlp", {}).get("score", 0)),
-                 str(breakdown.get("nlp", {}).get("max", 40)),
-                 ""],
-                ["🖼️ OCR (Imagens)",
+                 str(breakdown.get("nlp", {}).get("max", 40))],
+                ["OCR (Imagens)",
                  str(breakdown.get("ocr", {}).get("score", 0)),
-                 str(breakdown.get("ocr", {}).get("max", 20)),
-                 ""],
-                ["🤖 ML (Machine Learning)",
+                 str(breakdown.get("ocr", {}).get("max", 20))],
+                ["ML (Machine Learning)",
                  str(breakdown.get("ml", {}).get("score", 0)),
-                 str(breakdown.get("ml", {}).get("max", 30)),
-                 ""],
-                ["📞 Trust (Confiabilidade)",
+                 str(breakdown.get("ml", {}).get("max", 30))],
+                ["Trust (Confiabilidade)",
                  str(breakdown.get("trust", {}).get("score", 0)),
-                 str(breakdown.get("trust", {}).get("max", 10)),
-                 ""],
+                 str(breakdown.get("trust", {}).get("max", 10))],
             ]
 
-            breakdown_table = Table(
-                breakdown_data,
-                colWidths=[6*cm, 2*cm, 2*cm, 6.5*cm]
-            )
+            breakdown_table = Table(breakdown_data, colWidths=[9*cm, 3*cm, 3*cm])
             breakdown_table.setStyle(TableStyle([
                 ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f8f9fa")),
                 ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
@@ -403,12 +397,12 @@ class ReportGenerator:
             ))
 
             # ---- Dados do Anúncio ----
-            story.append(Paragraph("📋 Dados do Anúncio", section_style))
+            story.append(Paragraph("Dados do Anúncio", section_style))
             ad_data = report_data.get("ad_data", {})
 
             ad_table_data = [
                 ["Título:", str(ad_data.get("title", "N/A"))[:80]],
-                ["Preço:", f"R$ {ad_data.get('price', 0):,.2f}"],
+                ["Preço:", f"R$ {float(ad_data.get('price', 0)):,.2f}"],
                 ["Fonte:", str(ad_data.get("source", "Manual"))],
                 ["URL:", str(ad_data.get("url", "N/A"))[:60]],
                 ["Telefone:", str(ad_data.get("seller_phone", "N/A"))],
@@ -431,23 +425,27 @@ class ReportGenerator:
             # ---- Bandeiras Vermelhas ----
             red_flags = report_data.get("red_flags", [])
             story.append(Paragraph(
-                f"🚩 Bandeiras Vermelhas ({len(red_flags)} encontradas)",
+                f"Bandeiras Vermelhas ({len(red_flags)} encontradas)",
                 section_style
             ))
 
             if red_flags:
                 for flag in red_flags:
-                    story.append(Paragraph(f"• {flag}", flag_style))
+                    # Remove emojis para evitar problemas de encoding no PDF
+                    clean_flag = flag.encode("ascii", "ignore").decode("ascii").strip()
+                    if not clean_flag:
+                        clean_flag = flag  # fallback se tudo for emoji
+                    story.append(Paragraph(f"• {clean_flag}", flag_style))
             else:
                 story.append(Paragraph(
-                    "✅ Nenhuma bandeira vermelha detectada.",
+                    "Nenhuma bandeira vermelha detectada.",
                     body_style
                 ))
 
             story.append(Spacer(1, 0.3*cm))
 
             # ---- Detalhes por Módulo ----
-            story.append(Paragraph("🔬 Detalhes da Análise", section_style))
+            story.append(Paragraph("Detalhes da Analise", section_style))
 
             analysis = report_data.get("analysis", {})
 
@@ -455,10 +453,10 @@ class ReportGenerator:
             nlp = analysis.get("nlp", {})
             nlp_details = [
                 ["Módulo NLP", f"Score: {nlp.get('nlp_score', 0)}/40"],
-                ["Urgência detectada:", "SIM" if nlp.get("urgency_detected") else "NÃO"],
-                ["Pagamento externo:", "SIM" if nlp.get("off_platform_payment") else "NÃO"],
+                ["Urgência detectada:", "SIM" if nlp.get("urgency_detected") else "NAO"],
+                ["Pagamento externo:", "SIM" if nlp.get("off_platform_payment") else "NAO"],
                 ["Keywords de risco:", str(len(nlp.get("keywords_found", [])))],
-                ["Preço suspeito:", "SIM" if nlp.get("price_suspicious") else "NÃO"],
+                ["Preço suspeito:", "SIM" if nlp.get("price_suspicious") else "NAO"],
             ]
 
             # ML
@@ -473,18 +471,14 @@ class ReportGenerator:
             trust = analysis.get("trust", {})
             trust_details = [
                 ["Módulo Trust", f"Score: {trust.get('trust_score', 0)}/10"],
-                ["Telefone válido:", "SIM" if trust.get("phone_valid") else "NÃO"],
-                ["Email válido:", "SIM" if trust.get("email_valid") else "NÃO"],
-                ["Na base de spam:", "SIM" if trust.get("in_spam_database") else "NÃO"],
-                ["Email temporário:", "SIM" if trust.get("suspicious_email_domain") else "NÃO"],
+                ["Telefone válido:", "SIM" if trust.get("phone_valid") else "NAO"],
+                ["Email válido:", "SIM" if trust.get("email_valid") else "NAO"],
+                ["Na base de spam:", "SIM" if trust.get("in_spam_database") else "NAO"],
+                ["Email temporário:", "SIM" if trust.get("suspicious_email_domain") else "NAO"],
                 ["Status WhatsApp:", str(trust.get("whatsapp_status", "N/A"))],
             ]
 
-            for details, title in [
-                (nlp_details, "Análise NLP"),
-                (ml_details, "Machine Learning"),
-                                (trust_details, "Verificação de Confiabilidade"),
-            ]:
+            for details in [nlp_details, ml_details, trust_details]:
                 detail_table = Table(details, colWidths=[6*cm, 10.5*cm])
                 detail_table.setStyle(TableStyle([
                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a1a2e")),
@@ -519,8 +513,8 @@ class ReportGenerator:
                 alignment=TA_CENTER,
             )
             story.append(Paragraph(
-                "Guardian Shield v1.0 — Sistema de Detecção de Golpes em Marketplaces | "
-                "Este relatório é gerado automaticamente e não substitui análise humana especializada.",
+                "Guardian Shield v1.0 — Sistema de Deteccao de Golpes em Marketplaces | "
+                "Este relatorio e gerado automaticamente e nao substitui analise humana especializada.",
                 footer_style
             ))
 
@@ -544,13 +538,6 @@ class ReportGenerator:
     ) -> Dict[str, Any]:
         """
         Gera relatório completo (JSON + PDF) de uma análise.
-
-        Args:
-            analysis_results: Resultados dos módulos NLP, OCR, ML e Trust
-            ad_data: Dados brutos do anúncio analisado
-
-        Returns:
-            Dict com caminhos dos arquivos gerados e dados do relatório
         """
         # Gera ID único para o relatório
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -581,7 +568,3 @@ class ReportGenerator:
             "red_flags": json_report.get("red_flags", []),
             "generated_at": json_report.get("generated_at"),
         }
-
-
-# Importação necessária para extract_red_flags
-from typing import List
