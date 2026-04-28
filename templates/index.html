@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}Guardian Shield 🛡️ — Analisar Anúncio{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div class="hero-content">
+        <div class="hero-icon">🛡️</div>
+        <h1 class="hero-title">Guardian Shield</h1>
+        <p class="hero-subtitle">
+            Detector inteligente de golpes em marketplaces brasileiros.<br>
+            Analise anúncios da <strong>OLX</strong>, <strong>Mercado Livre</strong> e <strong>Facebook Marketplace</strong>.
+        </p>
+        <div class="hero-badges">
+            <span class="badge badge-blue">🔍 NLP</span>
+            <span class="badge badge-purple">🖼️ OCR</span>
+            <span class="badge badge-green">🤖 Machine Learning</span>
+            <span class="badge badge-orange">📞 Trust Check</span>
+        </div>
+    </div>
+</div>
+
+<!-- ===== FORMULÁRIO PRINCIPAL ===== -->
+<div class="container">
+    <form id="analyzeForm" action="{{ url_for('analyze') }}" method="POST"
+          enctype="multipart/form-data" novalidate>
+
+        <!-- SEÇÃO 1: URL ou Dados Manuais -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span class="step-badge">1</span>
+                    🔗 URL do Anúncio
+                    <span class="optional-tag">Opcional</span>
+                </h2>
+                <p class="card-subtitle">
+                    Cole a URL do anúncio para extração automática dos dados.
+                    Se preferir, preencha os campos manualmente abaixo.
+                </p>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="url" class="form-label">URL do Anúncio</label>
+                    <div class="input-with-btn">
+                        <input
+                            type="url"
+                            id="url"
+                            name="url"
+                            class="form-input"
+                            placeholder="https://www.olx.com.br/... ou https://produto.mercadolivre.com.br/..."
+                        >
+                        <button type="button" id="btnScrape" class="btn btn-secondary">
+                            🔍 Extrair Dados
+                        </button>
+                    </div>
+                    <div id="scrapeStatus" class="form-hint hidden"></div>
+                </div>
+
+                <div class="platform-badges">
+                    <span class="platform-badge platform-olx">✅ OLX</span>
+                    <span class="platform-badge platform-ml">✅ Mercado Livre</span>
+                    <span class="platform-badge platform-fb">⚠️ Facebook (manual)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 2: Dados do Anúncio -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span class="step-badge">2</span>
+                    📋 Dados do Anúncio
+                    <span class="required-tag">Obrigatório</span>
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group form-group-lg">
+                        <label for="title" class="form-label">
+                            Título do Anúncio <span class="required">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            class="form-input"
+                            placeholder="Ex: iPhone 14 Pro Max 256GB Preto"
+                            maxlength="200"
+                        >
+                        <div class="char-counter">
+                            <span id="titleCount">0</span>/200
+                        </div>
+                    </div>
+                    <div class="form-group form-group-sm">
+                        <label for="price" class="form-label">
+                            Preço (R$)
+                        </label>
+                        <input
+                            type="text"
+                            id="price"
+                            name="price"
+                            class="form-input"
+                            placeholder="Ex: 1500,00"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description" class="form-label">
+                        Descrição do Anúncio
+                    </label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        class="form-textarea"
+                        rows="6"
+                        placeholder="Cole aqui a descrição completa do anúncio..."
+                        maxlength="3000"
+                    ></textarea>
+                    <div class="char-counter">
+                        <span id="descCount">0</span>/3000
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 3: Dados do Vendedor -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span class="step-badge">3</span>
+                    👤 Dados do Vendedor
+                    <span class="optional-tag">Opcional</span>
+                </h2>
+                <p class="card-subtitle">
+                    Informações de contato para verificação de confiabilidade.
+                </p>
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="seller_phone" class="form-label">
+                            📞 Telefone / WhatsApp
+                        </label>
+                        <input
+                            type="tel"
+                            id="seller_phone"
+                            name="seller_phone"
+                            class="form-input"
+                            placeholder="(11) 99999-9999"
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="seller_email" class="form-label">
+                            📧 Email do Vendedor
+                        </label>
+                        <input
+                            type="email"
+                            id="seller_email"
+                            name="seller_email"
+                            class="form-input"
+                            placeholder="vendedor@email.com"
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="account_age_days" class="form-label">
+                            📅 Idade da Conta (dias)
+                        </label>
+                        <input
+                            type="number"
+                            id="account_age_days"
+                            name="account_age_days"
+                            class="form-input"
+                            placeholder="365"
+                            min="0"
+                            max="9999"
+                            value="365"
+                        >
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 4: Imagens -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span class="step-badge">4</span>
+                    🖼️ Imagens do Anúncio
+                    <span class="optional-tag">Opcional</span>
+                </h2>
+                <p class="card-subtitle">
+                    Envie imagens para análise OCR (detecção de screenshots, marcas d'água e inconsistências).
+                </p>
+            </div>
+            <div class="card-body">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <p class="upload-text">
+                        Arraste imagens aqui ou
+                        <label for="images" class="upload-link">clique para selecionar</label>
+                    </p>
+                    <p class="upload-hint">PNG, JPG, JPEG, WEBP — Máximo 16MB total</p>
+                    <input
+                        type="file"
+                        id="images"
+                        name="images"
+                        multiple
+                        accept=".png,.jpg,.jpeg,.gif,.webp,.bmp"
+                        class="upload-input"
+                    >
+                </div>
+                <div id="imagePreview" class="image-preview-grid hidden"></div>
+            </div>
+        </div>
+
+        <!-- BOTÃO DE ANÁLISE -->
+        <div class="submit-section">
+            <button type="submit" id="btnAnalyze" class="btn btn-primary btn-lg btn-full">
+                <span class="btn-icon">🔍</span>
+                <span class="btn-text">Analisar Anúncio</span>
+                <span class="btn-loading hidden">
+                    <span class="spinner"></span> Analisando...
+                </span>
+            </button>
+            <p class="submit-hint">
+                ⏱️ A análise pode levar alguns segundos dependendo das imagens e conexão.
+            </p>
+        </div>
+
+    </form>
+</div>
+
+<!-- ===== COMO FUNCIONA ===== -->
+<div class="container">
+    <div class="how-it-works">
+        <h2 class="section-title">🔬 Como Funciona</h2>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-icon">🔍</div>
+                <h3>NLP — Análise de Texto</h3>
+                <p>Detecta palavras de urgência, pagamentos externos e padrões suspeitos no texto do anúncio.</p>
+                <div class="step-score">Até 40 pontos</div>
+            </div>
+            <div class="step-card">
+                <div class="step-icon">🖼️</div>
+                <h3>OCR — Análise de Imagens</h3>
+                <p>Extrai texto de imagens, detecta screenshots, marcas d'água e inconsistências de preço.</p>
+                <div class="step-score">Até 20 pontos</div>
+            </div>
+            <div class="step-card">
+                <div class="step-icon">🤖</div>
+                <h3>ML — Machine Learning</h3>
+                <p>Random Forest treinado com 2000 amostras analisa padrões comportamentais do anúncio.</p>
+                <div class="step-score">Até 30 pontos</div>
+            </div>
+            <div class="step-card">
+                <div class="step-icon">📞</div>
+                <h3>Trust — Confiabilidade</h3>
+                <p>Valida telefone e email, consulta base de spam e verifica status do WhatsApp.</p>
+                <div class="step-score">Até 10 pontos</div>
+            </div>
+        </div>
+
+        <div class="risk-legend">
+            <h3>📊 Classificação de Risco</h3>
+            <div class="risk-levels-grid">
+                <div class="risk-item" style="border-color: #28a745;">
+                    <span class="risk-range">0–25</span>
+                    <span class="risk-label" style="color: #28a745;">BAIXO</span>
+                    <span class="risk-desc">Seguro</span>
+                </div>
+                <div class="risk-item" style="border-color: #ffc107;">
+                    <span class="risk-range">26–50</span>
+                    <span class="risk-label" style="color: #ffc107;">MÉDIO</span>
+                    <span class="risk-desc">Cautela</span>
+                </div>
+                <div class="risk-item" style="border-color: #fd7e14;">
+                    <span class="risk-range">51–75</span>
+                    <span class="risk-label" style="color: #fd7e14;">ALTO</span>
+                    <span class="risk-desc">Suspeito</span>
+                </div>
+                <div class="risk-item" style="border-color: #dc3545;">
+                    <span class="risk-range">76–100</span>
+                    <span class="risk-label" style="color: #dc3545;">CRÍTICO</span>
+                    <span class="risk-desc">Golpe</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

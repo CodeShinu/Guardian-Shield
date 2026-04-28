@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Guardian Shield — Detector de Golpes em Marketplaces">
+    <title>{% block title %}Guardian Shield 🛡️{% endblock %}</title>
+
+    <!-- Favicon inline SVG -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+
+    <!-- CSS Principal -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="{{ url_for('index') }}" class="navbar-brand">
+                <span class="brand-icon">🛡️</span>
+                <span class="brand-text">Guardian Shield</span>
+                <span class="brand-badge">v1.0</span>
+            </a>
+            <div class="navbar-links">
+                <a href="{{ url_for('index') }}" class="nav-link">
+                    🔍 Analisar
+                </a>
+                <a href="{{ url_for('health') }}" class="nav-link" target="_blank">
+                    💚 Status
+                </a>
+                <a href="{{ url_for('model_info') }}" class="nav-link" target="_blank">
+                    🤖 Modelo
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== FLASH MESSAGES ===== -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">
+                        <span class="flash-icon">
+                            {% if category == 'error' %}❌
+                            {% elif category == 'warning' %}⚠️
+                            {% elif category == 'success' %}✅
+                            {% else %}ℹ️{% endif %}
+                        </span>
+                        <span class="flash-message">{{ message }}</span>
+                        <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- ===== CONTEÚDO PRINCIPAL ===== -->
+    <main class="main-content">
+        {% if error is defined and error %}
+            <div class="error-page">
+                <div class="error-icon">⚠️</div>
+                <h2>{{ error }}</h2>
+                <a href="{{ url_for('index') }}" class="btn btn-primary">
+                    ← Voltar ao Início
+                </a>
+            </div>
+        {% else %}
+            {% block content %}{% endblock %}
+        {% endif %}
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-left">
+                <span>🛡️ Guardian Shield v1.0</span>
+                <span class="footer-sep">|</span>
+                <span>Detector de Golpes em Marketplaces</span>
+            </div>
+            <div class="footer-right">
+                <span>⚠️ Uso educacional — Não substitui análise especializada</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JS Principal -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

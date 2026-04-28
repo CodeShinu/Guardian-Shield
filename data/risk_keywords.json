@@ -1,0 +1,120 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "description": "Base de palavras-chave de risco para detecção de golpes em marketplaces",
+    "last_updated": "2024-01-01",
+    "total_categories": 8
+  },
+  "urgency": {
+    "weight": 3,
+    "description": "Palavras que criam senso de urgência artificial",
+    "keywords": [
+      "urgente", "urgentíssimo", "última chance", "somente hoje",
+      "só hoje", "promoção relâmpago", "oferta imperdível",
+      "vendo rápido", "preciso vender", "viagem marcada",
+      "mudança de cidade", "dívida urgente", "emergência",
+      "por pouco tempo", "agora ou nunca", "não perca",
+      "corra", "aproveite", "últimas unidades", "estoque limitado",
+      "liquidação", "queima de estoque", "oportunidade única",
+      "não vai se arrepender", "preço de custo", "abaixo do custo",
+      "prejuízo", "preciso do dinheiro", "situação difícil",
+      "desempregado", "precisando", "necessitando"
+    ]
+  },
+  "off_platform_payment": {
+    "weight": 5,
+    "description": "Indicadores de pagamento fora da plataforma",
+    "keywords": [
+      "pix", "transferência", "depósito", "boleto",
+      "dinheiro na mão", "whatsapp", "zap", "telegram",
+      "instagram", "pague antes", "pagamento adiantado",
+      "sinal", "entrada antes", "fora da plataforma",
+      "não use o site", "me chama no zap", "me liga",
+      "contato direto", "negociar direto", "falar direto",
+      "meu número", "meu contato", "chama no privado",
+      "manda mensagem", "me add", "me adiciona",
+      "paypal", "western union", "moneygram", "bitcoin",
+      "criptomoeda", "crypto", "gift card", "vale presente",
+      "itunes", "google play", "steam", "cartão presente"
+    ]
+  },
+  "too_good_to_be_true": {
+    "weight": 4,
+    "description": "Ofertas suspeitas por preço irreal",
+    "keywords": [
+      "preço de fábrica", "direto da fábrica", "sem intermediários",
+      "importado direto", "sem nota fiscal", "sem garantia",
+      "como está onde está", "no estado", "aceito qualquer oferta",
+      "dou de graça", "quase de graça", "preço simbólico",
+      "valor simbólico", "abaixo do mercado", "metade do preço",
+      "90% de desconto", "80% de desconto", "70% de desconto",
+      "original importado", "réplica premium", "primeira linha",
+      "qualidade original", "igual ao original"
+    ]
+  },
+  "fake_product": {
+    "weight": 4,
+    "description": "Indicadores de produto falso ou irregular",
+    "keywords": [
+      "réplica", "cópia", "similar", "inspirado em",
+      "sem caixa", "sem manual", "sem acessórios",
+      "produto usado", "seminovo", "recondicionado",
+      "desbloqueado", "desbloqueio", "jailbreak",
+      "sem nota", "nota fria", "nota fiscal fria",
+      "produto importado irregular", "sem garantia de fábrica",
+      "lacrado mas sem nota", "produto de mostruário"
+    ]
+  },
+  "personal_data_request": {
+    "weight": 5,
+    "description": "Solicitação suspeita de dados pessoais",
+    "keywords": [
+      "cpf", "rg", "dados pessoais", "comprovante de renda",
+      "extrato bancário", "senha", "código de verificação",
+      "código do banco", "token", "dados do cartão",
+      "número do cartão", "cvv", "validade do cartão",
+      "conta bancária", "agência", "dados bancários",
+      "selfie com documento", "foto do documento",
+      "comprovante de endereço", "dados para cadastro"
+    ]
+  },
+  "suspicious_seller": {
+    "weight": 3,
+    "description": "Comportamentos suspeitos do vendedor",
+    "keywords": [
+      "conta nova", "primeiro anúncio", "sem avaliações",
+      "sem histórico", "vendedor novo", "recém cadastrado",
+      "não posso mostrar", "não posso enviar foto",
+      "foto indisponível", "imagem ilustrativa",
+      "produto com terceiro", "produto em outro estado",
+      "envio após pagamento", "só envio depois",
+      "não aceito devolução", "venda sem garantia",
+      "sem troca", "sem reembolso"
+    ]
+  },
+  "shipping_scam": {
+    "weight": 4,
+    "description": "Golpes relacionados a frete e entrega",
+    "keywords": [
+      "frete grátis para qualquer lugar", "entrego em todo brasil",
+      "envio internacional", "produto retido na alfândega",
+      "taxa de liberação", "taxa alfandegária", "taxa de desembaraço",
+      "produto preso nos correios", "taxa de entrega",
+      "pague o frete antes", "frete a combinar",
+      "motoboy particular", "entregador particular",
+      "não uso correios", "entrega própria apenas"
+    ]
+  },
+  "romance_scam": {
+    "weight": 3,
+    "description": "Indicadores de golpe romântico/emocional",
+    "keywords": [
+      "sou viúvo", "sou viúva", "perdi meu marido",
+      "perdi minha esposa", "estou sozinho", "estou sozinha",
+      "preciso de ajuda", "confio em você", "você parece honesto",
+      "deus te abençoe", "que deus te pague",
+      "missionário", "médico no exterior", "militar no exterior",
+      "engenheiro no exterior", "trabalhando fora do país"
+    ]
+  }
+}

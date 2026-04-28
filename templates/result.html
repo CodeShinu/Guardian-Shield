@@ -1,0 +1,742 @@
+{% extends "base.html" %}
+
+{% block title %}Guardian Shield 🛡️ — Resultado da Análise{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- ===== SCORE PRINCIPAL ===== -->
+    {% set score = final_score.total_score | default(0) %}
+    {% set level = final_score.risk_level | default('BAIXO') %}
+    {% set color = final_score.risk_color | default('#28a745') %}
+
+    <div class="result-hero" style="border-color: {{ color }};">
+        <div class="result-hero-left">
+            <div class="result-icon">
+                {% if level == 'BAIXO' %}✅
+                {% elif level == 'MÉDIO' %}⚠️
+                {% elif level == 'ALTO' %}🚨
+                {% else %}🔴
+                {% endif %}
+            </div>
+            <div class="result-info">
+                <h1 class="result-title" style="color: {{ color }};">
+                    Nível {{ level }}
+                </h1>
+                <p class="result-subtitle">
+                    {{ final_score.recommended_action | default('Análise concluída.') }}
+                </p>
+                <div class="result-meta">
+                    <span>📋 ID: {{ report_id | default('N/A') }}</span>
+                    <span>🖼️ {{ images_analyzed | default(0) }} imagem(ns) analisada(s)</span>
+                </div>
+            </div>
+        </div>
+        <div class="result-hero-right">
+            <div class="score-circle" style="--score-color: {{ color }};">
+                <div class="score-number">{{ score }}</div>
+                <div class="score-label">/ 100</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== BARRA DE PROGRESSO ===== -->
+    <div class="card">
+        <div class="card-body">
+            <div class="score-bar-container">
+                <div class="score-bar-track">
+                    <div class="score-bar-fill"
+                         style="width: {{ score }}%; background: {{ color }};"
+                         data-score="{{ score }}">
+                    </div>
+                </div>
+                <div class="score-bar-markers">
+                    <span style="left: 25%">25</span>
+                    <span style="left: 50%">50</span>
+                    <span style="left: 75%">75</span>
+                </div>
+            </div>
+
+            <!-- Breakdown por módulo -->
+            {% set breakdown = final_score.breakdown | default({}) %}
+            {% set nlp_score_val   = breakdown.nlp.score   | default(0) %}
+            {% set nlp_max_val     = breakdown.nlp.max     | default(40) %}
+            {% set ocr_score_val   = breakdown.ocr.score   | default(0) %}
+            {% set ocr_max_val     = breakdown.ocr.max     | default(20) %}
+            {% set ml_score_val    = breakdown.ml.score    | default(0) %}
+            {% set ml_max_val      = breakdown.ml.max      | default(30) %}
+            {% set trust_score_val = breakdown.trust.score | default(0) %}
+            {% set trust_max_val   = breakdown.trust.max   | default(10) %}
+
+            <div class="breakdown-grid">
+
+                <div class="breakdown-item">
+                    <div class="breakdown-header">
+                        <span class="breakdown-icon">🔍</span>
+                        <span class="breakdown-name">NLP</span>
+                    </div>
+                    <div class="breakdown-bar">
+                        <div class="breakdown-fill"
+                             style="width: {{ ((nlp_score_val / nlp_max_val) * 100) | round }}%;
+                                    background: {{ color }};">
+                        </div>
+                    </div>
+                    <div class="breakdown-score">
+                        {{ nlp_score_val }}/{{ nlp_max_val }}
+                    </div>
+                </div>
+
+                <div class="breakdown-item">
+                    <div class="breakdown-header">
+                        <span class="breakdown-icon">🖼️</span>
+                        <span class="breakdown-name">OCR</span>
+                    </div>
+                    <div class="breakdown-bar">
+                        <div class="breakdown-fill"
+                             style="width: {{ ((ocr_score_val / ocr_max_val) * 100) | round }}%;
+                                    background: {{ color }};">
+                        </div>
+                    </div>
+                    <div class="breakdown-score">
+                        {{ ocr_score_val }}/{{ ocr_max_val }}
+                    </div>
+                </div>
+
+                <div class="breakdown-item">
+                    <div class="breakdown-header">
+                        <span class="breakdown-icon">🤖</span>
+                        <span class="breakdown-name">ML</span>
+                    </div>
+                    <div class="breakdown-bar">
+                        <div class="breakdown-fill"
+                             style="width: {{ ((ml_score_val / ml_max_val) * 100) | round }}%;
+                                    background: {{ color }};">
+                        </div>
+                    </div>
+                    <div class="breakdown-score">
+                        {{ ml_score_val }}/{{ ml_max_val }}
+                    </div>
+                </div>
+
+                <div class="breakdown-item">
+                    <div class="breakdown-header">
+                        <span class="breakdown-icon">📞</span>
+                        <span class="breakdown-name">Trust</span>
+                    </div>
+                    <div class="breakdown-bar">
+                        <div class="breakdown-fill"
+                             style="width: {{ ((trust_score_val / trust_max_val) * 100) | round }}%;
+                                    background: {{ color }};">
+                        </div>
+                    </div>
+                    <div class="breakdown-score">
+                        {{ trust_score_val }}/{{ trust_max_val }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== BANDEIRAS VERMELHAS ===== -->
+    {% if red_flags %}
+    <div class="card card-danger">
+        <div class="card-header">
+            <h2 class="card-title">
+                🚩 Bandeiras Vermelhas ({{ red_flags | length }})
+            </h2>
+        </div>
+        <div class="card-body">
+            <ul class="red-flags-list">
+                {% for flag in red_flags %}
+                <li class="red-flag-item">{{ flag }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% else %}
+    <div class="card card-success">
+        <div class="card-body">
+            <p class="success-message">
+                ✅ Nenhuma bandeira vermelha detectada nesta análise.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ===== DETALHES POR MÓDULO ===== -->
+    <div class="modules-grid">
+
+        <!-- NLP -->
+        {% set nlp = analysis.nlp | default({}) %}
+        <div class="card module-card">
+            <div class="card-header">
+                <h3 class="card-title">🔍 Análise NLP</h3>
+                <span class="module-score-badge">
+                    {{ nlp.nlp_score | default(0) }}/40
+                </span>
+                        </div>
+            <div class="card-body">
+
+                <div class="detail-row">
+                    <span class="detail-label">Urgência detectada:</span>
+                    <span class="detail-value {% if nlp.urgency_detected %}value-danger{% else %}value-safe{% endif %}">
+                        {% if nlp.urgency_detected %}⚠️ SIM{% else %}✅ NÃO{% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Pagamento externo:</span>
+                    <span class="detail-value {% if nlp.off_platform_payment %}value-danger{% else %}value-safe{% endif %}">
+                        {% if nlp.off_platform_payment %}⚠️ SIM{% else %}✅ NÃO{% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Preço suspeito:</span>
+                    <span class="detail-value {% if nlp.price_suspicious %}value-danger{% else %}value-safe{% endif %}">
+                        {% if nlp.price_suspicious %}⚠️ SIM{% else %}✅ NÃO{% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Keywords de risco:</span>
+                    <span class="detail-value">
+                        {% set kw_list = nlp.keywords_found | default([]) %}
+                        {{ kw_list | length }} encontrada(s)
+                    </span>
+                </div>
+
+                {% set kw_list = nlp.keywords_found | default([]) %}
+                {% if kw_list %}
+                <div class="keywords-found">
+                    {% for kw in kw_list[:10] %}
+                    <span class="keyword-tag">{{ kw }}</span>
+                    {% endfor %}
+                    {% if kw_list | length > 10 %}
+                    <span class="keyword-more">
+                        +{{ kw_list | length - 10 }} mais
+                    </span>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% set urgency_matches = nlp.urgency_matches | default([]) %}
+                {% if urgency_matches %}
+                <div class="detail-row">
+                    <span class="detail-label">Termos de urgência:</span>
+                    <span class="detail-value value-danger">
+                        {{ urgency_matches | join(', ') }}
+                    </span>
+                </div>
+                {% endif %}
+
+                {% set off_matches = nlp.off_platform_matches | default([]) %}
+                {% if off_matches %}
+                <div class="detail-row">
+                    <span class="detail-label">Termos externos:</span>
+                    <span class="detail-value value-danger">
+                        {{ off_matches | join(', ') }}
+                    </span>
+                </div>
+                {% endif %}
+
+                {% if nlp.price_reason %}
+                <div class="detail-row">
+                    <span class="detail-label">Motivo preço:</span>
+                    <span class="detail-value value-warning">
+                        {{ nlp.price_reason }}
+                    </span>
+                </div>
+                {% endif %}
+
+                {% if nlp.error %}
+                <div class="module-warning">⚠️ {{ nlp.error }}</div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- OCR -->
+        {% set ocr = analysis.ocr | default({}) %}
+        <div class="card module-card">
+            <div class="card-header">
+                <h3 class="card-title">🖼️ Análise OCR</h3>
+                <span class="module-score-badge">
+                    {{ ocr.ocr_score | default(0) }}/20
+                </span>
+            </div>
+            <div class="card-body">
+
+                <div class="detail-row">
+                    <span class="detail-label">Imagens analisadas:</span>
+                    <span class="detail-value">
+                        {{ ocr.images_analyzed | default(0) }}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">É screenshot:</span>
+                    <span class="detail-value {% if ocr.is_screenshot %}value-danger{% else %}value-safe{% endif %}">
+                        {% if ocr.is_screenshot %}⚠️ SIM{% else %}✅ NÃO{% endif %}
+                    </span>
+                </div>
+
+                {% set wm_list = ocr.watermarks_found | default([]) %}
+                <div class="detail-row">
+                    <span class="detail-label">Marcas d'água:</span>
+                    <span class="detail-value {% if wm_list %}value-danger{% else %}value-safe{% endif %}">
+                        {% if wm_list %}
+                            ⚠️ {{ wm_list | join(', ') }}
+                        {% else %}
+                            ✅ Nenhuma
+                        {% endif %}
+                    </span>
+                </div>
+
+                {% set incons_list = ocr.inconsistencies | default([]) %}
+                <div class="detail-row">
+                    <span class="detail-label">Inconsistências:</span>
+                    <span class="detail-value {% if incons_list %}value-danger{% else %}value-safe{% endif %}">
+                        {{ incons_list | length }} encontrada(s)
+                    </span>
+                </div>
+
+                {% set texts_list = ocr.texts_extracted | default([]) %}
+                {% if texts_list %}
+                <div class="detail-row">
+                    <span class="detail-label">Textos extraídos:</span>
+                    <span class="detail-value">
+                        {{ texts_list | length }} bloco(s)
+                    </span>
+                </div>
+                {% endif %}
+
+                {% if ocr.tesseract_available is defined and not ocr.tesseract_available %}
+                <div class="module-warning">
+                    ⚠️ Tesseract não instalado. OCR limitado.
+                </div>
+                {% endif %}
+
+                {% if ocr.note %}
+                <div class="module-info">ℹ️ {{ ocr.note }}</div>
+                {% endif %}
+
+                {% if ocr.error %}
+                <div class="module-warning">⚠️ {{ ocr.error }}</div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- ML -->
+        {% set ml = analysis.ml | default({}) %}
+        {% set fraud_prob = ml.fraud_probability | default(0) | float %}
+        <div class="card module-card">
+            <div class="card-header">
+                <h3 class="card-title">🤖 Machine Learning</h3>
+                <span class="module-score-badge">
+                    {{ ml.ml_score | default(0) }}/30
+                </span>
+            </div>
+            <div class="card-body">
+
+                <div class="fraud-probability">
+                    <div class="prob-label">Probabilidade de Fraude</div>
+                    <div class="prob-bar-track">
+                        <div class="prob-bar-fill"
+                             style="width: {{ (fraud_prob * 100) | round }}%;
+                                    background:
+                                    {% if fraud_prob > 0.7 %}#dc3545
+                                    {% elif fraud_prob > 0.5 %}#fd7e14
+                                    {% elif fraud_prob > 0.3 %}#ffc107
+                                    {% else %}#28a745
+                                    {% endif %};">
+                        </div>
+                    </div>
+                    <div class="prob-value">
+                        {{ (fraud_prob * 100) | round(1) }}%
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Classificação:</span>
+                    <span class="detail-value {% if ml.prediction == 1 %}value-danger{% else %}value-safe{% endif %}">
+                        {% if ml.prediction == 1 %}🚨 FRAUDE{% else %}✅ LEGÍTIMO{% endif %}
+                    </span>
+                </div>
+
+                {% set top_features = ml.top_risk_features | default([]) %}
+                {% if top_features %}
+                <div class="feature-importance">
+                    <div class="fi-title">Top Features de Risco:</div>
+                    {% for feat in top_features %}
+                    <div class="fi-item">
+                        <span class="fi-name">{{ feat.feature }}</span>
+                        <div class="fi-bar-track">
+                            <div class="fi-bar-fill"
+                                 style="width: {{ (feat.importance * 100) | round }}%;">
+                            </div>
+                        </div>
+                        <span class="fi-value">
+                            {{ (feat.importance * 100) | round(1) }}%
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if ml.error %}
+                <div class="module-warning">⚠️ {{ ml.error }}</div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Trust -->
+        {% set trust = analysis.trust | default({}) %}
+        {% set wa_status = trust.whatsapp_status | default('não_verificado') %}
+        <div class="card module-card">
+            <div class="card-header">
+                <h3 class="card-title">📞 Confiabilidade</h3>
+                <span class="module-score-badge">
+                    {{ trust.trust_score | default(0) }}/10
+                </span>
+            </div>
+            <div class="card-body">
+
+                <div class="detail-row">
+                    <span class="detail-label">Telefone válido:</span>
+                    <span class="detail-value {% if trust.phone_valid %}value-safe{% else %}value-warning{% endif %}">
+                        {% if trust.phone_valid %}
+                            ✅ {{ trust.phone_formatted | default('Válido') }}
+                        {% else %}
+                            {% set phone_details = trust.phone_details | default({}) %}
+                            ⚠️ {{ phone_details.reason | default('Não informado') }}
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Email válido:</span>
+                    <span class="detail-value {% if trust.email_valid %}value-safe{% else %}value-warning{% endif %}">
+                        {% if trust.email_valid %}✅ Válido{% else %}⚠️ Inválido/Não informado{% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Email temporário:</span>
+                    <span class="detail-value {% if trust.suspicious_email_domain %}value-danger{% else %}value-safe{% endif %}">
+                        {% if trust.suspicious_email_domain %}🚨 SIM{% else %}✅ NÃO{% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Na base de spam:</span>
+                    <span class="detail-value {% if trust.in_spam_database %}value-danger{% else %}value-safe{% endif %}">
+                        {% if trust.in_spam_database %}
+                            🚨 SIM ({{ trust.spam_reports_count | default(0) }} denúncias)
+                        {% else %}
+                            ✅ NÃO
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">WhatsApp:</span>
+                    <span class="detail-value">
+                        {% if wa_status == 'ativo' %}✅ Ativo
+                        {% elif wa_status == 'suspeito' %}🚨 Suspeito
+                        {% elif wa_status == 'inativo' %}⚠️ Inativo
+                        {% else %}❓ Não verificado
+                        {% endif %}
+                    </span>
+                </div>
+
+                {% if trust.spam_category %}
+                <div class="detail-row">
+                    <span class="detail-label">Categoria spam:</span>
+                    <span class="detail-value value-danger">
+                        {{ trust.spam_category }}
+                    </span>
+                </div>
+                {% endif %}
+
+                {% if trust.error %}
+                <div class="module-warning">⚠️ {{ trust.error }}</div>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+    <!-- fim modules-grid -->
+
+        <!-- CLAUDE AI -->
+        {% set claude = analysis.claude | default({}) %}
+        {% if claude.available %}
+        <div class="card module-card" style="grid-column: 1 / -1;">
+            <div class="card-header">
+                <h3 class="card-title">🤖 Análise Claude AI</h3>
+                <span class="module-score-badge">
+                    Score: {{ claude.claude_score | default(0) }}/100
+                </span>
+            </div>
+            <div class="card-body">
+
+                {% if claude.red_flags %}
+                <div class="keywords-found" style="margin-bottom: 1rem;">
+                    {% for flag in claude.red_flags %}
+                    <span class="keyword-tag">⚠️ {{ flag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div style="
+                    background: #f8f9fa;
+                    border-radius: 8px;
+                    padding: 1.25rem;
+                    font-size: 0.9rem;
+                    line-height: 1.7;
+                    white-space: pre-wrap;
+                    color: #333;
+                ">{{ claude.analysis }}</div>
+
+                {% if claude.tokens_used %}
+                <p style="font-size: 0.75rem; color: #aaa; margin-top: 0.5rem;">
+                    Tokens usados: {{ claude.tokens_used }} |
+                    Modelo: {{ claude.model_used | default('claude-3-5-sonnet') }}
+                </p>
+                {% endif %}
+
+            </div>
+        </div>
+        {% else %}
+        <div class="card" style="grid-column: 1 / -1;">
+            <div class="card-body">
+                <div class="module-info">
+                    ℹ️ Claude AI não configurado.
+                    Adicione sua chave em <code>.env</code>:
+                    <code>ANTHROPIC_API_KEY=sk-ant-...</code>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    <!-- ===== DADOS DO ANÚNCIO ===== -->
+    {% set ad = ad_data | default({}) %}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📋 Dados Analisados</h3>
+        </div>
+        <div class="card-body">
+            <div class="ad-data-grid">
+
+                <div class="ad-data-item">
+                    <span class="ad-data-label">Título</span>
+                    <span class="ad-data-value">
+                        {{ ad.title | default('N/A') }}
+                    </span>
+                </div>
+
+                <div class="ad-data-item">
+                    <span class="ad-data-label">Preço</span>
+                    <span class="ad-data-value">
+                        {% if ad.price %}
+                            R$ {{ "%.2f" | format(ad.price | float) }}
+                        {% else %}
+                            Não informado
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="ad-data-item">
+                    <span class="ad-data-label">Fonte</span>
+                    <span class="ad-data-value">
+                        {{ ad.source | default('Manual') | upper }}
+                    </span>
+                </div>
+
+                <div class="ad-data-item">
+                    <span class="ad-data-label">Telefone</span>
+                    <span class="ad-data-value">
+                        {{ ad.seller_phone | default('Não informado') }}
+                    </span>
+                </div>
+
+                <div class="ad-data-item">
+                    <span class="ad-data-label">Email</span>
+                    <span class="ad-data-value">
+                        {{ ad.seller_email | default('Não informado') }}
+                    </span>
+                </div>
+
+                <div class="ad-data-item">
+                    <span class="ad-data-label">Idade da Conta</span>
+                    <span class="ad-data-value">
+                        {{ ad.account_age_days | default(365) }} dias
+                    </span>
+                </div>
+
+                {% if ad.url %}
+                <div class="ad-data-item ad-data-full">
+                    <span class="ad-data-label">URL</span>
+                    <span class="ad-data-value">
+                        <a href="{{ ad.url }}" target="_blank"
+                           rel="noopener noreferrer"
+                           style="color: var(--accent); word-break: break-all;">
+                            {{ ad.url[:80] }}{% if ad.url | length > 80 %}...{% endif %}
+                        </a>
+                    </span>
+                </div>
+                {% endif %}
+
+                {% if ad.description %}
+                <div class="ad-data-item ad-data-full">
+                    <span class="ad-data-label">Descrição</span>
+                    <span class="ad-data-value ad-data-desc">
+                        {% set desc = ad.description | string %}
+                        {{ desc[:300] }}{% if desc | length > 300 %}...{% endif %}
+                    </span>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ERROS DO PIPELINE ===== -->
+    {% set pipeline_errors = analysis.pipeline_errors | default([]) %}
+    {% if pipeline_errors %}
+    <div class="card card-warning">
+        <div class="card-header">
+            <h3 class="card-title">⚠️ Avisos do Pipeline</h3>
+        </div>
+        <div class="card-body">
+            <ul class="red-flags-list">
+                {% for err in pipeline_errors %}
+                <li class="red-flag-item" style="background: #fff3cd; border-color: #ffc107; color: #856404;">
+                    ⚠️ {{ err }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ===== DOWNLOADS ===== -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📥 Downloads</h3>
+        </div>
+        <div class="card-body">
+            <div class="download-buttons">
+
+                {% if json_file %}
+                <a href="{{ url_for('download_json', report_id=report_id) }}"
+                   class="btn btn-secondary btn-download">
+                    <span>📄</span> Baixar JSON
+                </a>
+                {% else %}
+                <button class="btn btn-secondary btn-download" disabled>
+                    <span>📄</span> JSON Indisponível
+                </button>
+                {% endif %}
+
+                {% if pdf_file %}
+                <a href="{{ url_for('download_pdf', report_id=report_id) }}"
+                   class="btn btn-primary btn-download">
+                    <span>📑</span> Baixar PDF
+                </a>
+                {% else %}
+                <button class="btn btn-secondary btn-download" disabled
+                        title="Instale reportlab para gerar PDF">
+                    <span>📑</span> PDF Indisponível
+                </button>
+                {% endif %}
+
+                <a href="{{ url_for('index') }}"
+                   class="btn btn-outline btn-download">
+                    <span>🔍</span> Nova Análise
+                </a>
+
+            </div>
+
+            {% if not pdf_file %}
+            <p class="download-hint">
+                💡 Para gerar PDF instale:
+                <code>pip install reportlab</code>
+            </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- ===== AVISO LEGAL ===== -->
+    <div class="legal-notice">
+        <p>
+            ⚠️ <strong>Aviso:</strong> Este sistema é uma ferramenta de
+            apoio e não substitui análise humana especializada. Scores altos
+            indicam suspeita, mas não confirmam fraude. Sempre verifique
+            informações por múltiplos meios antes de tomar decisões
+            financeiras.
+        </p>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ---- Anima barras de progresso ----
+    var fills = document.querySelectorAll(
+        '.score-bar-fill, .breakdown-fill, .prob-bar-fill, .fi-bar-fill'
+    );
+    fills.forEach(function (el) {
+        var targetWidth = el.style.width;
+        el.style.width = '0%';
+        setTimeout(function () {
+            el.style.transition = 'width 1s ease-out';
+            el.style.width = targetWidth;
+        }, 200);
+    });
+
+    // ---- Anima score circle ----
+    var scoreCircle = document.querySelector('.score-circle');
+    var scoreNumberEl = document.querySelector('.score-number');
+    if (scoreCircle && scoreNumberEl) {
+        var scoreTarget = parseInt(scoreNumberEl.textContent, 10) || 0;
+        var scoreColor = getComputedStyle(scoreCircle)
+            .getPropertyValue('--score-color').trim() || '#28a745';
+
+        var current = 0;
+        var duration = 1200;
+        var steps = 60;
+        var increment = scoreTarget / steps;
+        var interval = duration / steps;
+
+        var timer = setInterval(function () {
+            current = Math.min(current + increment, scoreTarget);
+            var deg = (current / 100) * 360;
+            scoreCircle.style.background =
+                'conic-gradient(' + scoreColor + ' ' + deg + 'deg, ' +
+                '#f1f3f5 ' + deg + 'deg)';
+            if (current >= scoreTarget) {
+                clearInterval(timer);
+            }
+        }, interval);
+    }
+
+    // ---- Scroll suave para resultado ----
+    var resultHero = document.querySelector('.result-hero');
+    if (resultHero) {
+        setTimeout(function () {
+            resultHero.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 150);
+    }
+
+});
+</script>
+{% endblock %}
