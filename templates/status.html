@@ -1,0 +1,611 @@
+{% extends "base.html" %}
+
+{% block title %}Guardian Shield 🛡️ — Analisar Anúncio{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .page-hero {
+        padding: var(--space-8) var(--space-5) var(--space-7);
+        background: radial-gradient(ellipse at 20% 40%, rgba(0, 212, 255, 0.08), transparent 70%);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: var(--space-6);
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .hero-icon {
+        font-size: 5rem;
+        filter: drop-shadow(0 0 20px var(--accent-cyan));
+        animation: float 3s ease-in-out infinite;
+        display: inline-block;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 900px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .hero-title {
+        font-size: 4rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin: var(--space-5) 0 var(--space-3);
+        background: linear-gradient(145deg, #ffffff 0%, var(--accent-cyan) 40%, var(--accent-purple) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .hero-subtitle {
+        font-size: var(--text-lg);
+        color: var(--text-secondary);
+        max-width: 700px;
+        margin: 0 auto var(--space-6);
+    }
+
+    .hero-subtitle strong {
+        color: var(--accent-cyan);
+    }
+
+    .hero-badges {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-3);
+    }
+
+    .badge {
+        padding: var(--space-2) var(--space-5);
+        border-radius: var(--radius-full);
+        font-size: var(--text-sm);
+        font-weight: 600;
+        backdrop-filter: blur(4px);
+        transition: var(--transition-fast);
+    }
+
+    .badge:hover { transform: translateY(-2px); }
+
+    .badge-blue { background: rgba(0, 160, 255, 0.15); border: 1px solid rgba(0, 160, 255, 0.4); color: #6bc8ff; }
+    .badge-purple { background: rgba(156, 39, 176, 0.15); border: 1px solid rgba(156, 39, 176, 0.4); color: #ce93d8; }
+    .badge-green { background: rgba(0, 200, 100, 0.15); border: 1px solid rgba(0, 200, 100, 0.4); color: #6fcf97; }
+    .badge-orange { background: rgba(255, 120, 0, 0.15); border: 1px solid rgba(255, 120, 0, 0.4); color: #ffb347; }
+
+    /* Cards */
+    .card {
+        background: var(--bg-card);
+        backdrop-filter: blur(8px);
+        border-radius: var(--radius-2xl);
+        border: var(--border-subtle);
+        margin-bottom: var(--space-6);
+        overflow: hidden;
+        transition: var(--transition-normal);
+        position: relative;
+    }
+
+    .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+        opacity: 0;
+        transition: var(--transition-normal);
+    }
+
+    .card:hover {
+        border-color: rgba(0, 212, 255, 0.3);
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card-header {
+        padding: var(--space-6) var(--space-7) var(--space-4) var(--space-7);
+        border-bottom: var(--border-subtle);
+        background: linear-gradient(135deg, rgba(0, 212, 255, 0.02), transparent);
+    }
+
+    .card-title {
+        font-size: var(--text-2xl);
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        flex-wrap: wrap;
+    }
+
+    .step-badge {
+        background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-full);
+        font-weight: 800;
+        font-size: var(--text-lg);
+        color: #000;
+        box-shadow: 0 0 15px var(--accent-cyan-glow);
+    }
+
+    .optional-tag, .required-tag {
+        font-size: var(--text-xs);
+        padding: 4px var(--space-2);
+        border-radius: var(--radius-full);
+        font-weight: 500;
+    }
+
+    .optional-tag { background: rgba(100, 100, 120, 0.2); color: var(--text-tertiary); border: var(--border-subtle); }
+    .required-tag { background: rgba(0, 212, 255, 0.15); color: var(--accent-cyan); border: 1px solid rgba(0, 212, 255, 0.3); }
+
+    .card-subtitle {
+        color: var(--text-tertiary);
+        font-size: var(--text-sm);
+        margin-top: var(--space-2);
+    }
+
+    .card-body {
+        padding: var(--space-6) var(--space-7);
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: var(--space-5); }
+    .form-label { display: block; margin-bottom: var(--space-2); font-weight: 500; color: var(--text-secondary); font-size: var(--text-sm); }
+    .form-input, .form-textarea {
+        width: 100%;
+        background: var(--bg-tertiary);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--radius-lg);
+        padding: 14px 18px;
+        color: var(--text-primary);
+        font-size: var(--text-base);
+        font-family: var(--font-sans);
+        transition: var(--transition-fast);
+    }
+    .form-input:focus, .form-textarea:focus {
+        outline: none;
+        border-color: var(--accent-cyan);
+        box-shadow: 0 0 0 3px var(--accent-cyan-glow);
+        background: var(--bg-secondary);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: var(--space-5);
+    }
+
+    .input-with-btn {
+        display: flex;
+        gap: var(--space-3);
+        flex-wrap: wrap;
+    }
+    .input-with-btn .form-input { flex: 1; }
+
+    .char-counter {
+        text-align: right;
+        font-size: var(--text-xs);
+        color: var(--text-tertiary);
+        margin-top: var(--space-1);
+    }
+
+    .platform-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        margin-top: var(--space-4);
+    }
+
+    .platform-badge {
+        padding: var(--space-2) var(--space-4);
+        border-radius: var(--radius-full);
+        font-size: var(--text-sm);
+        background: var(--bg-tertiary);
+        border: var(--border-subtle);
+    }
+
+    .upload-area {
+        border: 2px dashed rgba(0, 212, 255, 0.3);
+        border-radius: var(--radius-2xl);
+        padding: var(--space-7) var(--space-5);
+        text-align: center;
+        transition: var(--transition-normal);
+        background: var(--bg-tertiary);
+        cursor: pointer;
+    }
+
+    .upload-area:hover {
+        border-color: var(--accent-cyan);
+        background: rgba(0, 212, 255, 0.05);
+    }
+
+    .upload-icon { font-size: 3rem; margin-bottom: var(--space-3); }
+    .upload-text { color: var(--text-secondary); margin-bottom: var(--space-2); }
+    .upload-link { color: var(--accent-cyan); cursor: pointer; text-decoration: underline; }
+    .upload-hint { font-size: var(--text-xs); color: var(--text-tertiary); }
+
+    .submit-section { margin: var(--space-7) 0; text-align: center; }
+    .submit-hint { font-size: var(--text-xs); color: var(--text-tertiary); margin-top: var(--space-3); }
+
+    /* Steps Grid */
+    .how-it-works { margin: var(--space-9) 0 var(--space-7); }
+    .section-title { text-align: center; font-size: var(--text-3xl); margin-bottom: var(--space-7); background: linear-gradient(135deg, #fff, var(--accent-cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: var(--space-6);
+        margin-bottom: var(--space-8);
+    }
+
+    .step-card {
+        background: linear-gradient(135deg, rgba(0, 212, 255, 0.05), rgba(0, 0, 0, 0.3));
+        backdrop-filter: blur(4px);
+        border-radius: var(--radius-2xl);
+        padding: var(--space-6);
+        border: var(--border-subtle);
+        transition: var(--transition-normal);
+        text-align: center;
+        position: relative;
+    }
+
+    .step-card::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+        transform: scaleX(0);
+        transition: var(--transition-normal);
+    }
+
+    .step-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(0, 212, 255, 0.3);
+        box-shadow: var(--shadow-md);
+    }
+
+    .step-card:hover::before { transform: scaleX(1); }
+
+    .step-icon { font-size: 3rem; margin-bottom: var(--space-4); display: inline-block; }
+    .step-card h3 { font-size: var(--text-xl); margin-bottom: var(--space-3); color: var(--accent-cyan); }
+    .step-card p { color: var(--text-secondary); font-size: var(--text-sm); margin-bottom: var(--space-4); line-height: 1.6; }
+    .step-score { font-size: var(--text-lg); font-weight: 700; color: var(--accent-cyan); background: rgba(0, 212, 255, 0.1); display: inline-block; padding: var(--space-1) var(--space-4); border-radius: var(--radius-full); }
+
+    .risk-legend {
+        background: var(--bg-card);
+        border-radius: var(--radius-2xl);
+        padding: var(--space-6);
+        border: var(--border-subtle);
+        margin-top: var(--space-6);
+    }
+
+    .risk-legend h3 { text-align: center; margin-bottom: var(--space-5); }
+
+    .risk-levels-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: var(--space-4);
+    }
+
+    .risk-item {
+        background: var(--bg-tertiary);
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+        text-align: center;
+        border-left: 3px solid;
+        transition: var(--transition-fast);
+    }
+
+    .risk-item:hover { transform: translateX(4px); }
+    .risk-range { font-size: var(--text-sm); font-weight: 600; color: var(--text-secondary); display: block; }
+    .risk-label { font-size: var(--text-xl); font-weight: 800; display: block; margin: var(--space-1) 0; }
+    .risk-desc { font-size: var(--text-xs); color: var(--text-tertiary); }
+
+    /* Spinner */
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    .spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @media (max-width: 768px) {
+        .hero-title { font-size: 2.5rem; }
+        .card-header, .card-body { padding: var(--space-5); }
+        .steps-grid { grid-template-columns: 1fr; }
+        .risk-levels-grid { grid-template-columns: 1fr; }
+        .form-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+        .hero-badges { gap: var(--space-2); }
+        .badge { font-size: var(--text-xs); padding: var(--space-1) var(--space-3); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div class="hero-content">
+        <div class="hero-icon">🛡️</div>
+        <h1 class="hero-title">Guardian Shield</h1>
+        <p class="hero-subtitle">
+            Detector inteligente de golpes em marketplaces brasileiros.<br>
+            Analise anúncios da <strong>OLX</strong>, <strong>Mercado Livre</strong> e <strong>Facebook Marketplace</strong>.
+        </p>
+        <div class="hero-badges">
+            <span class="badge badge-blue">🔍 NLP Avançado</span>
+            <span class="badge badge-purple">🖼️ OCR Inteligente</span>
+            <span class="badge badge-green">🤖 Machine Learning</span>
+            <span class="badge badge-orange">📞 Trust Check</span>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <form id="analyzeForm" action="/analyze" method="POST" enctype="multipart/form-data" novalidate>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span class="step-badge">1</span>
+                    🔗 URL do Anúncio
+                    <span class="optional-tag">Opcional</span>
+                </h2>
+                <p class="card-subtitle">Cole a URL do anúncio para extração automática ou preencha manualmente.</p>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label class="form-label">URL do Anúncio</label>
+                    <div class="input-with-btn">
+                        <input type="url" id="url" name="url" class="form-input" placeholder="https://www.olx.com.br/...">
+                        <button type="button" id="btnScrape" class="btn btn-secondary">🔍 Extrair Dados</button>
+                    </div>
+                    <div id="scrapeStatus" class="form-hint hidden" style="margin-top: var(--space-2); font-size: var(--text-sm);"></div>
+                </div>
+                <div class="platform-badges">
+                    <span class="platform-badge">✅ OLX</span>
+                    <span class="platform-badge">✅ Mercado Livre</span>
+                    <span class="platform-badge">⚠️ Facebook (manual)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span class="step-badge">2</span>
+                    📋 Dados do Anúncio
+                    <span class="required-tag">Obrigatório</span>
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Título do Anúncio <span style="color: var(--accent-cyan);">*</span></label>
+                        <input type="text" id="title" name="title" class="form-input" placeholder="Ex: iPhone 14 Pro Max" maxlength="200" required>
+                        <div class="char-counter"><span id="titleCount">0</span>/200</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Preço (R$)</label>
+                        <input type="text" id="price" name="price" class="form-input" placeholder="1500,00">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descrição</label>
+                    <textarea id="description" name="description" class="form-textarea" rows="5" placeholder="Cole a descrição completa..." maxlength="3000"></textarea>
+                    <div class="char-counter"><span id="descCount">0</span>/3000</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span class="step-badge">3</span>
+                    👤 Dados do Vendedor
+                    <span class="optional-tag">Opcional</span>
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">📞 Telefone / WhatsApp</label>
+                        <input type="tel" id="seller_phone" name="seller_phone" class="form-input" placeholder="(11) 99999-9999">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">📧 Email</label>
+                        <input type="email" id="seller_email" name="seller_email" class="form-input" placeholder="vendedor@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">📅 Idade da Conta (dias)</label>
+                        <input type="number" id="account_age" name="account_age_days" class="form-input" value="365" min="0" max="9999">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span class="step-badge">4</span>
+                    🖼️ Imagens do Anúncio
+                    <span class="optional-tag">Opcional</span>
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <p class="upload-text">Arraste imagens ou <span class="upload-link" id="uploadLink">clique para selecionar</span></p>
+                    <p class="upload-hint">PNG, JPG, JPEG, WEBP — Máx 16MB</p>
+                    <input type="file" id="images" name="images" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.bmp" style="display: none;">
+                </div>
+                <div id="imagePreview" class="image-preview-grid" style="display: none; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: var(--space-3); margin-top: var(--space-4);"></div>
+            </div>
+        </div>
+
+        <div class="submit-section">
+            <button type="submit" id="btnAnalyze" class="btn btn-primary" style="width: 100%; padding: 16px; font-size: var(--text-lg); justify-content: center;">
+                <span class="btn-icon">🔍</span>
+                <span class="btn-text">Analisar Anúncio</span>
+                <span class="btn-loading hidden"><span class="spinner"></span> Analisando...</span>
+            </button>
+            <p class="submit-hint">⏱️ A análise pode levar alguns segundos dependendo das imagens.</p>
+        </div>
+    </form>
+</div>
+
+<div class="container">
+    <div class="how-it-works">
+        <h2 class="section-title">🔬 Tecnologia de Ponta</h2>
+        <div class="steps-grid">
+            <div class="step-card"><div class="step-icon">🔍</div><h3>NLP — Análise Semântica</h3><p>Detecta urgência, pagamentos externos e padrões suspeitos.</p><div class="step-score">Até 40 pts</div></div>
+            <div class="step-card"><div class="step-icon">🖼️</div><h3>OCR — Visão Computacional</h3><p>Extrai texto de imagens, detecta screenshots e marcas d'água.</p><div class="step-score">Até 20 pts</div></div>
+            <div class="step-card"><div class="step-icon">🤖</div><h3>ML — Random Forest</h3><p>Modelo treinado com 2000+ amostras analisa padrões.</p><div class="step-score">Até 30 pts</div></div>
+            <div class="step-card"><div class="step-icon">📞</div><h3>Trust — Reputação</h3><p>Valida contato e consulta bases de spam.</p><div class="step-score">Até 10 pts</div></div>
+        </div>
+
+        <div class="risk-legend">
+            <h3>📊 Classificação de Risco — Score 0 a 100</h3>
+            <div class="risk-levels-grid">
+                <div class="risk-item" style="border-color: #28a745;"><span class="risk-range">0–25</span><span class="risk-label" style="color: #28a745;">BAIXO</span><span class="risk-desc">✅ Seguro</span></div>
+                <div class="risk-item" style="border-color: #ffc107;"><span class="risk-range">26–50</span><span class="risk-label" style="color: #ffc107;">MÉDIO</span><span class="risk-desc">⚠️ Cautela</span></div>
+                <div class="risk-item" style="border-color: #fd7e14;"><span class="risk-range">51–75</span><span class="risk-label" style="color: #fd7e14;">ALTO</span><span class="risk-desc">🚨 Suspeito</span></div>
+                <div class="risk-item" style="border-color: #dc3545;"><span class="risk-range">76–100</span><span class="risk-label" style="color: #dc3545;">CRÍTICO</span><span class="risk-desc">🔴 Golpe</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const titleInput = document.getElementById('title');
+    const descInput = document.getElementById('description');
+    const titleCount = document.getElementById('titleCount');
+    const descCount = document.getElementById('descCount');
+    
+    if (titleInput && titleCount) {
+        titleInput.addEventListener('input', function() { titleCount.textContent = this.value.length; });
+    }
+    if (descInput && descCount) {
+        descInput.addEventListener('input', function() { descCount.textContent = this.value.length; });
+    }
+    
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('images');
+    const imagePreview = document.getElementById('imagePreview');
+    
+    if (uploadArea && fileInput) {
+        const uploadLink = document.getElementById('uploadLink');
+        if (uploadLink) uploadLink.onclick = (e) => { e.stopPropagation(); fileInput.click(); };
+        uploadArea.onclick = () => fileInput.click();
+        
+        uploadArea.ondragover = (e) => { e.preventDefault(); uploadArea.style.borderColor = 'var(--accent-cyan)'; uploadArea.style.background = 'rgba(0,212,255,0.1)'; };
+        uploadArea.ondragleave = () => { uploadArea.style.borderColor = 'rgba(0,212,255,0.3)'; uploadArea.style.background = 'var(--bg-tertiary)'; };
+        uploadArea.ondrop = (e) => { e.preventDefault(); fileInput.files = e.dataTransfer.files; updatePreview(); uploadArea.style.borderColor = 'rgba(0,212,255,0.3)'; uploadArea.style.background = 'var(--bg-tertiary)'; };
+        
+        fileInput.onchange = () => updatePreview();
+        
+        function updatePreview() {
+            if (!imagePreview) return;
+            const files = fileInput.files;
+            if (files.length > 0) {
+                imagePreview.style.display = 'grid';
+                imagePreview.innerHTML = '';
+                Array.from(files).slice(0, 8).forEach((file, idx) => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const div = document.createElement('div');
+                            div.style.position = 'relative';
+                            div.style.width = '80px';
+                            div.style.height = '80px';
+                            div.style.borderRadius = 'var(--radius-md)';
+                            div.style.overflow = 'hidden';
+                            div.style.border = 'var(--border-subtle)';
+                            const img = document.createElement('img');
+                            img.src = e.target.result;
+                            img.style.width = '100%';
+                            img.style.height = '100%';
+                            img.style.objectFit = 'cover';
+                            div.appendChild(img);
+                            imagePreview.appendChild(div);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            } else {
+                imagePreview.style.display = 'none';
+                imagePreview.innerHTML = '';
+            }
+        }
+    }
+    
+    const scrapeBtn = document.getElementById('btnScrape');
+    const urlInput = document.getElementById('url');
+    const scrapeStatus = document.getElementById('scrapeStatus');
+    
+    if (scrapeBtn && urlInput) {
+        scrapeBtn.onclick = () => {
+            const url = urlInput.value.trim();
+            if (!url) {
+                if (scrapeStatus) { scrapeStatus.textContent = '⚠️ Insira uma URL válida'; scrapeStatus.style.color = 'var(--accent-orange)'; scrapeStatus.classList.remove('hidden'); }
+                setTimeout(() => { if(scrapeStatus) scrapeStatus.classList.add('hidden'); }, 3000);
+                return;
+            }
+            if (scrapeStatus) { scrapeStatus.textContent = '🔍 Simulando extração... (demo)'; scrapeStatus.style.color = 'var(--accent-cyan)'; scrapeStatus.classList.remove('hidden'); }
+            setTimeout(() => {
+                if (scrapeStatus) { scrapeStatus.textContent = '✅ Demonstração: preencha os dados manualmente'; scrapeStatus.style.color = 'var(--accent-green)'; }
+                setTimeout(() => { if(scrapeStatus) scrapeStatus.classList.add('hidden'); }, 3000);
+            }, 1500);
+        };
+    }
+    
+    const analyzeForm = document.getElementById('analyzeForm');
+    const analyzeBtn = document.getElementById('btnAnalyze');
+    
+    if (analyzeForm && analyzeBtn) {
+        analyzeForm.onsubmit = (e) => {
+            const title = document.getElementById('title')?.value.trim();
+            if (!title) {
+                e.preventDefault();
+                alert('⚠️ Por favor, preencha o título do anúncio.');
+                document.getElementById('title')?.focus();
+                return;
+            }
+            const btnIcon = analyzeBtn.querySelector('.btn-icon');
+            const btnText = analyzeBtn.querySelector('.btn-text');
+            const btnLoading = analyzeBtn.querySelector('.btn-loading');
+            if (btnIcon && btnText && btnLoading) {
+                btnIcon.classList.add('hidden');
+                btnText.classList.add('hidden');
+                btnLoading.classList.remove('hidden');
+                analyzeBtn.disabled = true;
+            }
+        };
+    }
+})();
+</script>
+{% endblock %}

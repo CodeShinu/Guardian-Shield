@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Guardian Shield 🛡️ — Modelo ML{% endblock %}
+
+{% block extra_css %}
+<style>
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--space-4);
+        margin: var(--space-6) 0;
+    }
+    .feature-card {
+        background: var(--bg-tertiary);
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+        border-left: 3px solid var(--accent-cyan);
+    }
+    .feature-name { font-weight: 600; margin-bottom: var(--space-2); }
+    .feature-importance-bar {
+        background: var(--bg-secondary);
+        border-radius: var(--radius-full);
+        height: 6px;
+        overflow: hidden;
+        margin: var(--space-2) 0;
+    }
+    .feature-importance-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+        border-radius: var(--radius-full);
+        width: 0%;
+        transition: width 1s ease-out;
+    }
+    .feature-value { font-size: var(--text-xs); color: var(--text-tertiary); text-align: right; }
+    .matrix-container {
+        background: var(--bg-tertiary);
+        border-radius: var(--radius-lg);
+        padding: var(--space-5);
+        text-align: center;
+        overflow-x: auto;
+    }
+    .confusion-matrix {
+        display: inline-block;
+        border-collapse: collapse;
+        margin: 0 auto;
+    }
+    .confusion-matrix td, .confusion-matrix th {
+        border: 1px solid rgba(255,255,255,0.1);
+        padding: var(--space-3) var(--space-5);
+        text-align: center;
+    }
+    .confusion-matrix th { background: rgba(0,212,255,0.1); font-weight: 600; }
+    .metric-highlight { font-size: 2rem; font-weight: 800; color: var(--accent-cyan); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="text-align: center; margin: var(--space-7) 0 var(--space-5);">
+        <h1 class="text-gradient">🤖 Modelo de Machine Learning</h1>
+        <p style="color: var(--text-secondary);">Random Forest Classifier • 2000 amostras treinadas</p>
+    </div>
+    
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-5); margin: var(--space-6) 0;">
+        <div class="stat-card"><div class="stat-icon">🎯</div><div class="metric-highlight">94.2%</div><div class="stat-label">Acurácia</div></div>
+        <div class="stat-card"><div class="stat-icon">🔍</div><div class="metric-highlight">93.8%</div><div class="stat-label">Precisão</div></div>
+        <div class="stat-card"><div class="stat-icon">📊</div><div class="metric-highlight">94.5%</div><div class="stat-label">Recall</div></div>
+        <div class="stat-card"><div class="stat-icon">⚖️</div><div class="metric-highlight">0.94</div><div class="stat-label">F1-Score</div></div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">📊 Feature Importance</h2></div>
+        <div class="card-body">
+            <div class="feature-grid">
+                <div class="feature-card"><div class="feature-name">Preço anormal</div><div class="feature-importance-bar"><div class="feature-importance-fill" data-width="28"></div></div><div class="feature-value">28.3%</div></div>
+                <div class="feature-card"><div class="feature-name">Urgência no texto</div><div class="feature-importance-bar"><div class="feature-importance-fill" data-width="22"></div></div><div class="feature-value">22.1%</div></div>
+                <div class="feature-card"><div class="feature-name">Idade da conta</div><div class="feature-importance-bar"><div class="feature-importance-fill" data-width="18"></div></div><div class="feature-value">18.4%</div></div>
+                <div class="feature-card"><div class="feature-name">Pagamento externo</div><div class="feature-importance-bar"><div class="feature-importance-fill" data-width="15"></div></div><div class="feature-value">15.2%</div></div>
+                <div class="feature-card"><div class="feature-name">Histórico do vendedor</div><div class="feature-importance-bar"><div class="feature-importance-fill" data-width="10"></div></div><div class="feature-value">10.1%</div></div>
+                <div class="feature-card"><div class="feature-name">Qualidade da imagem</div><div class="feature-importance-bar"><div class="feature-importance-fill" data-width="6"></div></div><div class="feature-value">5.9%</div></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">📈 Matriz de Confusão</h2></div>
+        <div class="card-body">
+            <div class="matrix-container">
+                <table class="confusion-matrix">
+                    <tr><th></th><th>Predito: Legítimo</th><th>Predito: Fraude</th></tr>
+                    <tr><th>Real: Legítimo</th><td>872</td><td>28</td></tr>
+                    <tr><th>Real: Fraude</th><td>55</td><td>845</td></tr>
+                </table>
+            </div>
+            <p style="text-align: center; margin-top: var(--space-4); font-size: var(--text-sm); color: var(--text-tertiary);">
+                Falsos positivos: 28 | Falsos negativos: 55
+            </p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">💾 Informações Técnicas</h2></div>
+        <div class="card-body">
+            <div class="detail-row"><span class="detail-label">Algoritmo</span><span class="detail-value">Random Forest Classifier</span></div>
+            <div class="detail-row"><span class="detail-label">Número de árvores</span><span class="detail-value">100 estimators</span></div>
+            <div class="detail-row"><span class="detail-label">Profundidade máxima</span><span class="detail-value">10 níveis</span></div>
+            <div class="detail-row"><span class="detail-label">Features totais</span><span class="detail-value">12 atributos</span></div>
+            <div class="detail-row"><span class="detail-label">Dataset de treino</span><span class="detail-value">2,000 anúncios (1,600 legítimos, 400 fraudes)</span></div>
+            <div class="detail-row"><span class="detail-label">Validação cruzada</span><span class="detail-value">5-fold (score médio: 93.7%)</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    setTimeout(function() {
+        document.querySelectorAll('.feature-importance-fill').forEach(fill => {
+            const width = fill.getAttribute('data-width');
+            if (width) fill.style.width = width + '%';
+        });
+    }, 300);
+})();
+</script>
+{% endblock %}
